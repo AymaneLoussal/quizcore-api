@@ -1,6 +1,14 @@
 # Diagrammes UML
 
-Les images sont générées à partir des fichiers `.puml` (PlantUML) du dossier `diagrammes/`.
+Les diagrammes se modifient avec draw.io, à partir des fichiers `.drawio` du dossier `diagrammes/`. Les images `.png` affichées ici sont exportées depuis ces fichiers.
+
+Pour modifier un diagramme :
+
+1. Ouvrir le fichier `.drawio` sur [app.diagrams.net](https://app.diagrams.net) ou avec l'application draw.io.
+2. Faire les changements et enregistrer le fichier `.drawio`.
+3. Choisir Fichier > Exporter en tant que > PNG, puis remplacer l'image du même nom.
+
+Les fichiers `.puml` sont l'ancienne version texte (PlantUML). Ils ne sont plus mis à jour.
 
 ## Diagramme de classes
 
