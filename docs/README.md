@@ -18,6 +18,8 @@ Bleu : collection MongoDB. Jaune : sous-document imbriqué. Losange : compositio
 
 ## Diagramme de cas d'utilisation
 
+À gauche : les acteurs principaux. À droite : le service IA, un système externe. Violet : fonctions d'assistance IA, facultatives et pas encore développées.
+
 ![Diagramme de cas d'utilisation](diagrammes/cas-utilisation.png)
 
 ## Séquence : connexion et route protégée
