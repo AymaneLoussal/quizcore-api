@@ -1,0 +1,52 @@
+@startuml sequence-connexion
+title QuizCore : connexion et accès à une route protégée
+skinparam defaultFontName Inter
+skinparam dpi 150
+skinparam responseMessageBelowArrow true
+autonumber
+actor Client
+participant "JwtAuthGuard" as G
+participant "ValidationPipe" as VP
+participant "AuthController" as C
+participant "AuthService" as S
+participant "UsersService" as U
+database MongoDB as DB
+
+== Connexion ==
+Client -> G : POST /auth/login {email, password}
+note right of G : Route @Public() : pas de jeton demandé
+G -> VP : requête acceptée
+alt corps invalide
+  VP --> Client : 400
+else corps valide
+  VP -> C : LoginDto
+  C -> S : login(dto)
+  S -> U : findByEmailWithPassword(email)
+  U -> DB : findOne({ email })
+  DB --> U : utilisateur ou null
+  U --> S : utilisateur ou null
+  S -> S : bcrypt.compare()
+  alt e-mail inconnu ou mot de passe faux
+    S --> Client : 401 (même message dans les deux cas)
+  else identifiants valides
+    S -> S : signer le JWT { sub, role }
+    S --> C : accessToken et profil
+    C --> Client : 200
+  end
+end
+
+== Route protégée ==
+Client -> G : GET /auth/me\nAuthorization: Bearer <jeton>
+alt jeton absent, invalide ou expiré
+  G --> Client : 401
+else jeton valide
+  G -> C : request.user = { id, role }
+  C -> S : getProfile(id)
+  S -> U : findById(id)
+  U -> DB : findById(id)
+  DB --> U : utilisateur
+  U --> S : utilisateur
+  S --> C : profil sans le hash
+  C --> Client : 200
+end
+@enduml

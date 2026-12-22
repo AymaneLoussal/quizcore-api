@@ -1,0 +1,141 @@
+@startuml classes
+!pragma layout smetana
+title QuizCore : diagramme de classes
+hide methods
+hide circle
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Inter
+skinparam dpi 150
+skinparam class {
+  BackgroundColor<<collection>> #EAF2FD
+  BackgroundColor<<imbriqué>> #FFF6E0
+  BackgroundColor<<enumeration>> #F3F3F3
+}
+
+class User <<collection>> {
+  _id : ObjectId
+  name : string
+  email : string {unique}
+  passwordHash : string
+  role : UserRole
+  createdAt : Date
+}
+
+class Classroom <<collection>> {
+  _id : ObjectId
+  name : string
+  description : string [0..1]
+  code : string {unique}
+  teacherId : ObjectId
+  createdAt : Date
+}
+
+class Membership <<collection>> {
+  _id : ObjectId
+  classId : ObjectId
+  learnerId : ObjectId
+  joinedAt : Date
+}
+
+class Invitation <<collection>> {
+  _id : ObjectId
+  classId : ObjectId
+  learnerId : ObjectId
+  status : InvitationStatus
+  createdAt : Date
+  respondedAt : Date [0..1]
+}
+
+class Quiz <<collection>> {
+  _id : ObjectId
+  classId : ObjectId
+  title : string
+  description : string [0..1]
+  status : QuizStatus
+  createdAt : Date
+  publishedAt : Date [0..1]
+  closedAt : Date [0..1]
+}
+
+class Question <<imbriqué>> {
+  _id : ObjectId
+  type : QuestionType
+  statement : string
+  points : number
+  choiceMode : ChoiceMode [0..1]
+  gradingInstructions : string [0..1]
+}
+
+class Option <<imbriqué>> {
+  _id : ObjectId
+  text : string
+  isCorrect : boolean
+}
+
+class Attempt <<collection>> {
+  _id : ObjectId
+  quizId : ObjectId
+  learnerId : ObjectId
+  status : AttemptStatus
+  maxPoints : number
+  totalPoints : number [0..1]
+  percentage : number [0..1]
+  submittedAt : Date
+  finalizedAt : Date [0..1]
+}
+
+class Answer <<imbriqué>> {
+  questionId : ObjectId
+  selectedOptionIds : ObjectId [0..*]
+  text : string [0..1]
+  awardedPoints : number [0..1]
+  comment : string [0..1]
+}
+
+enum UserRole <<enumeration>> {
+  TEACHER
+  LEARNER
+}
+enum InvitationStatus <<enumeration>> {
+  PENDING
+  ACCEPTED
+  REFUSED
+}
+enum QuizStatus <<enumeration>> {
+  DRAFT
+  PUBLISHED
+  CLOSED
+}
+enum QuestionType <<enumeration>> {
+  QCM
+  EXPLAIN
+}
+enum ChoiceMode <<enumeration>> {
+  SINGLE
+  MULTIPLE
+}
+enum AttemptStatus <<enumeration>> {
+  PENDING_REVIEW
+  GRADED
+}
+
+User "1" -- "0..*" Classroom : anime >
+User "1" -- "0..*" Membership : rejoint par >
+Classroom "1" -- "0..*" Membership : a pour membres >
+User "1" -- "0..*" Invitation : reçoit >
+Classroom "1" -- "0..*" Invitation : propose >
+Classroom "1" -- "0..*" Quiz : contient >
+Quiz "1" *-- "0..*" Question
+Question "1" *-- "0..*" Option
+User "1" -- "0..*" Attempt : soumet >
+Quiz "1" -- "0..*" Attempt : reçoit >
+Attempt "1" *-- "1..*" Answer
+Answer "0..*" --> "1" Question : répond à
+Answer "0..*" --> "0..*" Option : sélectionne
+
+UserRole -[hidden]right- InvitationStatus
+InvitationStatus -[hidden]right- QuizStatus
+QuizStatus -[hidden]right- QuestionType
+QuestionType -[hidden]right- ChoiceMode
+ChoiceMode -[hidden]right- AttemptStatus
+@enduml

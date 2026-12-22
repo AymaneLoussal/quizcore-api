@@ -1,0 +1,51 @@
+@startuml sequence-tentative
+title QuizCore : soumission et correction d'une tentative (conception)
+skinparam defaultFontName Inter
+skinparam dpi 150
+autonumber
+actor Apprenant as A
+actor Formateur as F
+participant "AttemptsModule" as AT
+participant "ClassesModule" as CL
+participant "QuizzesModule" as Q
+participant "GradingModule" as G
+database MongoDB as DB
+
+== Soumission ==
+A -> AT : POST /quizzes/:quizId/attempts {answers}
+AT -> Q : lire le quiz
+Q --> AT : quiz et questions
+AT -> CL : l'apprenant est-il membre ?
+CL --> AT : oui (sinon 403)
+AT -> AT : quiz publié (sinon 409)\nréponses complètes (sinon 400)
+AT -> G : corriger les QCM
+note right of G : Tous les points si l'ensemble\nchoisi est exactement le bon, sinon 0
+G --> AT : points des QCM
+alt toutes les réponses sont des QCM
+  AT -> G : calculer le total et le pourcentage
+  G --> AT : totalPoints, percentage
+  AT -> DB : enregistrer (GRADED)
+else au moins une réponse Explain
+  AT -> DB : enregistrer (PENDING_REVIEW)
+end
+note right of DB : L'index unique quizId + learnerId\nbloque une seconde soumission (409)
+AT --> A : 201 et statut de la tentative
+
+== Correction manuelle ==
+F -> G : PATCH /attempts/:attemptId/answers/:questionId/grade\n{points, comment}
+G -> CL : le formateur est-il propriétaire ?
+CL --> G : oui (sinon 403)
+G -> G : note entre 0 et le barème (sinon 400)
+G -> DB : enregistrer la note et le commentaire
+opt toutes les réponses sont notées
+  G -> G : calculer le total et le pourcentage
+  G -> DB : enregistrer (GRADED, finalizedAt)
+end
+G --> F : 200
+
+== Résultat ==
+A -> AT : GET /attempts/:attemptId
+AT -> DB : lire la tentative
+DB --> AT : tentative
+AT --> A : 200, avec la note seulement si le statut est GRADED
+@enduml

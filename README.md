@@ -1,0 +1,96 @@
+# QuizCore API
+
+API REST de gestion des classes, des quiz, des tentatives et des corrections. NestJS 12, TypeScript, MongoDB (Mongoose).
+
+**État actuel :** l'inscription, la connexion et le profil fonctionnent. Les autres modules ont leur structure et leurs modèles ; leurs endpoints restent à écrire.
+
+## Installation
+
+Prérequis : Node.js 22.12 ou plus récent, et un serveur MongoDB.
+
+1. Installer les paquets : `npm install`
+2. Copier `.env.example` vers `.env`
+3. Remplir `JWT_SECRET` avec la valeur affichée par :
+   `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+4. Démarrer : `npm run start:dev`
+
+La documentation Swagger est servie sur <http://localhost:3000/docs>.
+
+| Variable | Rôle | Défaut |
+| --- | --- | --- |
+| `PORT` | Port HTTP | 3000 |
+| `MONGODB_URI` | Adresse de la base MongoDB | obligatoire |
+| `JWT_SECRET` | Secret de signature, 32 caractères minimum | obligatoire |
+| `JWT_EXPIRES_IN` | Durée du jeton, en secondes | 3600 |
+
+## Architecture
+
+```text
+src/
+  main.ts            démarrage
+  app.module.ts      assemblage des modules
+  app.setup.ts       validation globale, filtre d'erreurs, Swagger
+  config/            lecture et contrôle du fichier .env
+  common/            décorateurs, guards et filtre partagés
+  auth/              inscription, connexion, JWT
+  users/             comptes
+  classes/           classes et membres
+  invitations/       demandes internes
+  quizzes/           quiz et questions imbriquées
+  attempts/          tentatives et réponses
+  grading/           correction et note finale
+test/                tests de bout en bout
+```
+
+Dans un module, chaque fichier a un seul rôle :
+
+- `*.module.ts` déclare ce que le module contient, importe et exporte.
+- `*.controller.ts` reçoit la requête HTTP et appelle le service.
+- `*.service.ts` porte les règles métier et accède à MongoDB.
+- `schemas/` décrit les documents MongoDB et leurs index.
+- `enums/` liste les valeurs autorisées (rôles, statuts, types).
+
+### Trajet d'une requête
+
+1. `JwtAuthGuard` vérifie le jeton (401). `@Public()` ouvre une route sans jeton.
+2. `RolesGuard` compare le rôle à `@Roles(...)` (403).
+3. `ValidationPipe` contrôle le corps de la requête avec le DTO (400).
+4. Le controller appelle le service, qui vérifie l'appartenance (403) et le statut (409).
+5. `DuplicateKeyFilter` transforme un doublon MongoDB en réponse 409.
+
+### Dépendances entre modules
+
+| Module | Utilise |
+| --- | --- |
+| Auth | Users |
+| Invitations | Users, Classes |
+| Quizzes | Classes |
+| Grading | Classes, Quizzes |
+| Attempts | Classes, Quizzes, Grading |
+
+Le projet utilise les modules ES : les imports relatifs finissent par `.js`, même si le fichier est en `.ts`.
+
+### Diagrammes UML
+
+Les diagrammes de classes, de cas d'utilisation et de séquence sont dans [docs/README.md](docs/README.md).
+
+## Endpoints
+
+| Méthode et route | Accès | Effet |
+| --- | --- | --- |
+| `POST /auth/register` | Public | Crée un compte `TEACHER` ou `LEARNER` |
+| `POST /auth/login` | Public | Renvoie un JWT et le profil |
+| `GET /auth/me` | Connecté | Renvoie le profil |
+
+La déconnexion se fait côté client, qui supprime le jeton.
+
+## Commandes
+
+| Commande | Effet |
+| --- | --- |
+| `npm run start:dev` | Démarre et recharge à chaque modification |
+| `npm run build` | Compile dans `dist/` |
+| `npm test` | Tests unitaires |
+| `npm run test:e2e` | Tests de bout en bout (MongoDB démarré) |
+
+Les tests de bout en bout utilisent la base `quizcore_test`, qu'ils vident. Pour un autre serveur, définir `MONGODB_URI_TEST` avec une base dont le nom finit par `_test`.
