@@ -2,7 +2,7 @@
 
 API REST de gestion des classes, des quiz, des tentatives et des corrections. NestJS 12, TypeScript, MongoDB (Mongoose).
 
-**État actuel :** l'inscription, la connexion et le profil fonctionnent. Les autres modules ont leur structure et leurs modèles ; leurs endpoints restent à écrire.
+**État actuel :** les comptes (inscription, connexion, profil) et les classes fonctionnent. Les autres modules ont leur structure et leurs modèles ; leurs endpoints restent à écrire.
 
 ## Installation
 
@@ -81,6 +81,11 @@ Les diagrammes de classes, de cas d'utilisation et de séquence sont dans [docs/
 | `POST /auth/register` | Public | Crée un compte `TEACHER` ou `LEARNER` |
 | `POST /auth/login` | Public | Renvoie un JWT et le profil |
 | `GET /auth/me` | Connecté | Renvoie le profil |
+| `POST /classes` | Formateur | Crée une classe et génère son code |
+| `GET /classes` | Connecté | Liste les classes créées (formateur) ou rejointes (apprenant) |
+| `GET /classes/:classId` | Propriétaire ou membre | Détail de la classe |
+| `PATCH /classes/:classId` | Propriétaire | Modifie le nom ou la description |
+| `GET /classes/:classId/members` | Propriétaire | Liste les membres |
 
 La déconnexion se fait côté client, qui supprime le jeton.
 
