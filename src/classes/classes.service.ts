@@ -116,13 +116,27 @@ export class ClassesService {
     if (user.role === UserRole.TEACHER) return this.findOwned(classId, user.id);
 
     const classroom = await this.findExisting(classId);
-    const isMember = await this.membershipModel.exists({
-      classId,
-      learnerId: new Types.ObjectId(user.id),
-    });
+    const isMember = await this.isMember(classId, new Types.ObjectId(user.id));
     if (!isMember)
       throw new ForbiddenException('Vous n’êtes pas membre de cette classe');
     return classroom;
+  }
+
+  async isMember(
+    classId: Types.ObjectId,
+    learnerId: Types.ObjectId,
+  ): Promise<boolean> {
+    return (await this.membershipModel.exists({ classId, learnerId })) !== null;
+  }
+
+  /** Inscrit l'apprenant. Un second appel ne crée pas de doublon. */
+  async addMember(
+    classId: Types.ObjectId,
+    learnerId: Types.ObjectId,
+  ): Promise<void> {
+    await this.membershipModel
+      .updateOne({ classId, learnerId }, {}, { upsert: true })
+      .exec();
   }
 
   private async findExisting(

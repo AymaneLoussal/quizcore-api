@@ -1,9 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
-import { getModelToken } from '@nestjs/mongoose';
-import type { Model } from 'mongoose';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
-import { Membership } from '../src/classes/schemas/membership.schema.js';
 import { UserRole } from '../src/users/enums/user-role.enum.js';
 import { createTestApp } from './create-test-app.js';
 import { signUp, type TestUser } from './sign-up.js';
@@ -28,10 +25,12 @@ describe('Classes (e2e)', () => {
       .expect(201);
     classId = body.id;
 
-    // Les invitations n'existent pas encore : l'inscription est créée directement.
-    await app
-      .get<Model<Membership>>(getModelToken(Membership.name))
-      .create({ classId, learnerId: member.id });
+    const invitation = await teacher
+      .send('post', `/classes/${classId}/invitations`, { email: member.email })
+      .expect(201);
+    await member
+      .send('patch', `/invitations/${invitation.body.id}/accept`)
+      .expect(200);
   });
 
   afterAll(() => app?.close());
