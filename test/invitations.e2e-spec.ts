@@ -110,8 +110,13 @@ describe('Invitations (e2e)', () => {
 
   it('réserve la réponse au destinataire (403)', async () => {
     const { body } = await invite(lina.email).expect(201);
-    await answer(adam, body.id, 'accept').expect(403);
-    await answer(teacher, body.id, 'accept').expect(403);
+    for (const action of ['accept', 'refuse'] as const) {
+      await answer(adam, body.id, action).expect(403);
+      await answer(teacher, body.id, action).expect(403);
+    }
+    expect(await memberIds()).toEqual([]);
+    // La demande est restée en attente : Lina peut encore répondre.
+    await answer(lina, body.id, 'accept').expect(200);
     const { body: received } = await adam
       .send('get', '/invitations/me')
       .expect(200);
@@ -124,6 +129,8 @@ describe('Invitations (e2e)', () => {
     await otherTeacher
       .send('get', `/classes/${classId}/invitations`)
       .expect(403);
+    await adam.send('get', `/classes/${classId}/invitations`).expect(403);
+    await teacher.send('get', '/invitations/me').expect(403);
   });
 
   it('répond 404 pour une invitation inexistante', async () => {
