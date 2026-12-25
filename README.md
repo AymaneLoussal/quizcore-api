@@ -2,7 +2,7 @@
 
 API REST de gestion des classes, des quiz, des tentatives et des corrections. NestJS 12, TypeScript, MongoDB (Mongoose).
 
-**État actuel :** les comptes (inscription, connexion, profil), les classes et les invitations fonctionnent. Les autres modules ont leur structure et leurs modèles ; leurs endpoints restent à écrire.
+**État actuel :** les comptes (inscription, connexion, profil), les classes, les invitations, les quiz et les questions fonctionnent. Les autres modules ont leur structure et leurs modèles ; leurs endpoints restent à écrire.
 
 ## Installation
 
@@ -91,6 +91,16 @@ Les diagrammes de classes, de cas d'utilisation et de séquence sont dans [docs/
 | `GET /invitations/me` | Apprenant | Liste ses demandes |
 | `PATCH /invitations/:invitationId/accept` | Destinataire | Accepte et rejoint la classe |
 | `PATCH /invitations/:invitationId/refuse` | Destinataire | Refuse, sans inscription |
+| `POST /classes/:classId/quizzes` | Propriétaire | Crée un quiz en brouillon |
+| `GET /classes/:classId/quizzes` | Propriétaire ou membre | Liste les quiz ; l'apprenant voit les quiz publiés |
+| `GET /quizzes/:quizId` | Propriétaire ou membre | Détail ; l'apprenant ne reçoit pas les bonnes réponses |
+| `PATCH /quizzes/:quizId` | Propriétaire | Modifie le titre ou la description d'un brouillon |
+| `DELETE /quizzes/:quizId` | Propriétaire | Supprime un brouillon |
+| `POST /quizzes/:quizId/questions` | Propriétaire | Ajoute une question QCM ou Explain |
+| `PATCH /quizzes/:quizId/questions/:questionId` | Propriétaire | Modifie une question |
+| `DELETE /quizzes/:quizId/questions/:questionId` | Propriétaire | Retire une question |
+| `PATCH /quizzes/:quizId/publish` | Propriétaire | Publie le quiz et fige son contenu |
+| `PATCH /quizzes/:quizId/close` | Propriétaire | Clôture les soumissions |
 
 La déconnexion se fait côté client, qui supprime le jeton.
 

@@ -8,7 +8,11 @@ import { Classroom } from '../../classes/schemas/classroom.schema.js';
 import { QuizStatus } from '../enums/quiz-status.enum.js';
 import { type Question, QuestionSchema } from './question.schema.js';
 
-@Schema({ timestamps: { createdAt: true, updatedAt: false } })
+// optimisticConcurrency : refuse d'enregistrer un quiz modifié entre-temps par une autre requête.
+@Schema({
+  timestamps: { createdAt: true, updatedAt: false },
+  optimisticConcurrency: true,
+})
 export class Quiz {
   @Prop({
     type: MongooseSchema.Types.ObjectId,
