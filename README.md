@@ -2,7 +2,7 @@
 
 API REST de gestion des classes, des quiz, des tentatives et des corrections. NestJS 12, TypeScript, MongoDB (Mongoose).
 
-**État actuel :** les comptes (inscription, connexion, profil), les classes, les invitations, les quiz et les questions fonctionnent. Les autres modules ont leur structure et leurs modèles ; leurs endpoints restent à écrire.
+**État actuel :** toutes les fonctions du parcours sont en place, de l'inscription à la note finale. Il reste les données de démonstration.
 
 ## Installation
 
@@ -65,7 +65,7 @@ Dans un module, chaque fichier a un seul rôle :
 | Auth | Users |
 | Invitations | Users, Classes |
 | Quizzes | Classes |
-| Grading | Classes, Quizzes |
+| Grading | Quizzes |
 | Attempts | Classes, Quizzes, Grading |
 
 Le projet utilise les modules ES : les imports relatifs finissent par `.js`, même si le fichier est en `.ts`.
@@ -101,6 +101,11 @@ Les diagrammes de classes, de cas d'utilisation et de séquence sont dans [docs/
 | `DELETE /quizzes/:quizId/questions/:questionId` | Propriétaire | Retire une question |
 | `PATCH /quizzes/:quizId/publish` | Propriétaire | Publie le quiz et fige son contenu |
 | `PATCH /quizzes/:quizId/close` | Propriétaire | Clôture les soumissions |
+| `POST /quizzes/:quizId/attempts` | Membre | Soumet toutes les réponses, une seule fois |
+| `GET /quizzes/:quizId/attempts` | Propriétaire | Liste les tentatives du quiz |
+| `GET /attempts/me` | Apprenant | Liste ses tentatives, avec la note si elle est finale |
+| `GET /attempts/:attemptId` | Auteur ou propriétaire | Détail de la tentative |
+| `PATCH /attempts/:attemptId/answers/:questionId/grade` | Propriétaire | Note une réponse Explain |
 
 La déconnexion se fait côté client, qui supprime le jeton.
 

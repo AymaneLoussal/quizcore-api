@@ -4,9 +4,10 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import mongoose, { Model, Types } from 'mongoose';
+import { Model, Types } from 'mongoose';
 import { ClassesService } from '../classes/classes.service.js';
 import type { AuthenticatedUser } from '../common/interfaces/authenticated-user.interface.js';
+import { saveOrConflict } from '../common/persistence/save-or-conflict.js';
 import { UserRole } from '../users/enums/user-role.enum.js';
 import type { CreateQuizDto } from './dto/create-quiz.dto.js';
 import type { UpdateQuizDto } from './dto/update-quiz.dto.js';
@@ -142,24 +143,16 @@ export class QuizzesService {
   }
 
   /**
-   * Le schéma active optimisticConcurrency : si une autre requête a enregistré le quiz
-   * depuis sa lecture, Mongoose refuse d'écraser ses changements et on répond 409.
-   * Une question ne peut donc pas être modifiée pendant que le quiz est publié.
+   * Répond 409 si le quiz a changé depuis sa lecture. Une question ne peut donc
+   * pas être modifiée pendant que le quiz est publié.
    */
   async save(quiz: QuizDocument): Promise<QuizDocument> {
-    try {
-      return await quiz.save();
-    } catch (error) {
-      if (error instanceof mongoose.Error.VersionError) {
-        throw new ConflictException(
-          'Le quiz vient d’être modifié ; rechargez-le',
-        );
-      }
-      throw error;
-    }
+    await saveOrConflict(quiz, 'Le quiz vient d’être modifié ; rechargez-le');
+    return quiz;
   }
 
-  private async findExisting(quizId: Types.ObjectId): Promise<QuizDocument> {
+  /** Sans contrôle d'accès : l'appelant doit vérifier l'appartenance. */
+  async findExisting(quizId: Types.ObjectId): Promise<QuizDocument> {
     const quiz = await this.quizModel.findById(quizId).exec();
     if (!quiz) throw new NotFoundException('Quiz introuvable');
     return quiz;

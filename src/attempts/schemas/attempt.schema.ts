@@ -32,7 +32,11 @@ export class Answer {
 
 export const AnswerSchema = SchemaFactory.createForClass(Answer);
 
-@Schema({ timestamps: { createdAt: 'submittedAt', updatedAt: false } })
+// optimisticConcurrency : deux corrections simultanées ne s'écrasent pas.
+@Schema({
+  timestamps: { createdAt: 'submittedAt', updatedAt: false },
+  optimisticConcurrency: true,
+})
 export class Attempt {
   @Prop({ type: MongooseSchema.Types.ObjectId, ref: Quiz.name, required: true })
   quizId: Types.ObjectId;

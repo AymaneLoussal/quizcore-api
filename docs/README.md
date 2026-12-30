@@ -28,6 +28,6 @@ Bleu : collection MongoDB. Jaune : sous-document imbriqué. Losange : compositio
 
 ## Séquence : soumission et correction d'une tentative
 
-Ce diagramme décrit la conception prévue. Il est à vérifier quand les modules `attempts` et `grading` seront écrits.
+Les règles de correction sont dans `src/grading/scoring.ts`.
 
 ![Séquence d'une tentative](diagrammes/sequence-tentative.png)

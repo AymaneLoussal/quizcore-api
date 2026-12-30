@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { Attempt, AttemptSchema } from '../attempts/schemas/attempt.schema.js';
-import { ClassesModule } from '../classes/classes.module.js';
 import { QuizzesModule } from '../quizzes/quizzes.module.js';
 import { GradingController } from './grading.controller.js';
 import { GradingService } from './grading.service.js';
@@ -11,7 +10,6 @@ import { GradingService } from './grading.service.js';
 @Module({
   imports: [
     MongooseModule.forFeature([{ name: Attempt.name, schema: AttemptSchema }]),
-    ClassesModule,
     QuizzesModule,
   ],
   controllers: [GradingController],
