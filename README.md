@@ -2,13 +2,13 @@
 
 API REST de gestion des classes, des quiz, des tentatives et des corrections. NestJS 12, TypeScript, MongoDB (Mongoose).
 
-**État actuel :** toutes les fonctions du parcours sont en place, de l'inscription à la note finale. Il reste les données de démonstration.
+Le parcours complet est en place, de l'inscription à la note finale. L'assistance IA, facultative dans le brief, n'est pas développée.
 
 ## Installation
 
 Prérequis : Node.js 22.12 ou plus récent, et un serveur MongoDB.
 
-1. Installer les paquets : `npm install`
+1. Installer les paquets : `npm ci` (versions exactes de `package-lock.json`)
 2. Copier `.env.example` vers `.env`
 3. Remplir `JWT_SECRET` avec la valeur affichée par :
    `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
@@ -22,6 +22,30 @@ La documentation Swagger est servie sur <http://localhost:3000/docs>.
 | `MONGODB_URI` | Adresse de la base MongoDB | obligatoire |
 | `JWT_SECRET` | Secret de signature, 32 caractères minimum | obligatoire |
 | `JWT_EXPIRES_IN` | Durée du jeton, en secondes | 3600 |
+
+## Démonstration
+
+`npm run seed` crée les données de démonstration. MongoDB doit être démarré.
+
+| Compte | Rôle | Situation de départ |
+| --- | --- | --- |
+| `sara@demo.example.com` | Formateur | Une classe, un quiz mixte publié, un quiz en brouillon |
+| `lina@demo.example.com` | Apprenant | Membre, avec une tentative à corriger |
+| `adam@demo.example.com` | Apprenant | Invitation en attente |
+| `yanis@demo.example.com` | Apprenant | Invitation refusée |
+
+Le mot de passe des quatre comptes est `demo12345`. Relancer la commande remet ces données dans leur état de départ, sans toucher aux autres comptes. Les identifiants changent : il faut se reconnecter.
+
+Parcours à suivre dans Swagger :
+
+1. Sara se connecte (`POST /auth/login`) et colle son `accessToken` dans **Authorize**.
+2. Elle retrouve sa classe (`GET /classes`) et ses invitations (`GET /classes/:classId/invitations`).
+3. Adam se connecte, lit sa demande (`GET /invitations/me`) et l'accepte (`PATCH /invitations/:invitationId/accept`).
+4. Adam lit le quiz (`GET /quizzes/:quizId`) : aucune bonne réponse n'apparaît. Il répond à tout (`POST /quizzes/:quizId/attempts`).
+5. Sara ouvre la tentative (`GET /attempts/:attemptId`) : les QCM sont déjà notés. Elle note la réponse libre (`PATCH /attempts/:attemptId/answers/:questionId/grade`).
+6. Adam consulte son résultat (`GET /attempts/me`).
+
+Pour montrer aussi l'inscription et la création d'un quiz, partir de `POST /auth/register`. Le test `test/full-flow.e2e-spec.ts` suit ce parcours en entier.
 
 ## Architecture
 
@@ -39,6 +63,7 @@ src/
   quizzes/           quiz et questions imbriquées
   attempts/          tentatives et réponses
   grading/           correction et note finale
+  seed/              données de démonstration
 test/                tests de bout en bout
 ```
 
@@ -115,6 +140,7 @@ La déconnexion se fait côté client, qui supprime le jeton.
 | --- | --- |
 | `npm run start:dev` | Démarre et recharge à chaque modification |
 | `npm run build` | Compile dans `dist/` |
+| `npm run seed` | Remet les données de démonstration à zéro |
 | `npm test` | Tests unitaires |
 | `npm run test:e2e` | Tests de bout en bout (MongoDB démarré) |
 

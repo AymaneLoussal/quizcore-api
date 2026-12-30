@@ -19,7 +19,8 @@ export function setupApp(app: INestApplication): void {
   const config = new DocumentBuilder()
     .setTitle('QuizCore API')
     .setDescription(
-      'Gestion des classes, des quiz, des tentatives et des corrections',
+      'Gestion des classes, des quiz, des tentatives et des corrections. ' +
+        'Pour s’identifier : POST /auth/login, puis coller accessToken dans Authorize.',
     )
     .setVersion('1.0')
     .addBearerAuth()
